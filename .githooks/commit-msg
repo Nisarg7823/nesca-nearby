@@ -1,0 +1,6 @@
+#!/bin/sh
+# Commits carry the author's identity only.
+if grep -qiE '^co-authored-by:|generated with' "$1"; then
+  echo "commit-msg: remove co-author / generated-with lines" >&2
+  exit 1
+fi
