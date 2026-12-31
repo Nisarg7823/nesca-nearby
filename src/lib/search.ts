@@ -16,7 +16,7 @@ export async function search(request: SearchRequest, providers = PROVIDERS): Pro
     }
     try {
       const result = await provider.search(request);
-      return { ...result, source: provider.id, fallbackReason };
+      return { ...result, source: provider.id, openNowRequested: request.openNow, fallbackReason };
     } catch (error) {
       lastError = error;
       fallbackReason = error instanceof AppError ? error.message : "The main source failed.";

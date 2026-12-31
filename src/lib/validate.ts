@@ -1,8 +1,6 @@
 import { AppError } from "./errors";
+import { MAX_TEXT, RADII_KM } from "./limits";
 
-export const RADII_KM = [1, 3, 5, 10];
-export const DEFAULT_RADIUS_KM = 5;
-export const MAX_TEXT = 120;
 
 export async function readBody(request: Request): Promise<Record<string, unknown>> {
   const raw = await request.text();

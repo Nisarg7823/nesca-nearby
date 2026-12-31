@@ -39,6 +39,7 @@ export interface Provider {
 }
 
 export type SearchResponse = ProviderResult & {
+  openNowRequested: boolean;
   source: SourceId;
   /** Why a preferred source did not answer, or null if it did. */
   fallbackReason: string | null;
