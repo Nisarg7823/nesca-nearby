@@ -9,16 +9,19 @@ const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /** Shows OpenStreetMap results only. Google results must be shown on a Google map. */
-export default function OsmMap({ places, centre }: { places: Place[]; centre: LatLng }) {
+export default function OsmMap({ places, centre, showCentre }: { places: Place[]; centre: LatLng; showCentre: boolean }) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!container.current) return;
     const map = L.map(container.current, { scrollWheelZoom: false });
     L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
-    L.circleMarker(centre, { radius: 6, color: "#ffffff", weight: 2, fillColor: "#17211c", fillOpacity: 1 })
-      .bindTooltip("Search centre")
-      .addTo(map);
+    // A centre found by Google may not be drawn on this map.
+    if (showCentre) {
+      L.circleMarker(centre, { radius: 6, color: "#ffffff", weight: 2, fillColor: "#17211c", fillOpacity: 1 })
+        .bindTooltip("Search centre")
+        .addTo(map);
+    }
     places.forEach((place, index) => {
       // textContent, not HTML: names come from public data.
       const label = document.createElement("span");
@@ -27,11 +30,11 @@ export default function OsmMap({ places, centre }: { places: Place[]; centre: La
         .bindPopup(label)
         .addTo(map);
     });
-    map.fitBounds(L.latLngBounds([centre, ...places]), { padding: [28, 28], maxZoom: 16 });
+    map.fitBounds(L.latLngBounds(showCentre ? [centre, ...places] : places), { padding: [28, 28], maxZoom: 16 });
     return () => {
       map.remove();
     };
-  }, [places, centre]);
+  }, [places, centre, showCentre]);
 
   return <div ref={container} role="region" aria-label="Map of results" className="isolate h-full w-full rounded-md border border-line" />;
 }
