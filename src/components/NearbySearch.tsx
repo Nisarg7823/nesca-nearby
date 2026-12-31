@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { MAX_TEXT, RADII_KM } from "@/lib/limits";
 import { useNearbySearch } from "@/lib/useNearbySearch";
@@ -85,6 +86,10 @@ export function NearbySearch({ initial }: { initial: { query: string; radiusKm: 
       </fieldset>
 
       <Results search={search} hasLocation={inputs.location !== null} query={inputs.query} onSuggestion={runQuery} onRetry={() => void update({})} />
+      <footer className="mt-10 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-4 text-sm text-muted">
+        <Link className="underline underline-offset-2" href="/privacy">Privacy and terms</Link>
+        <a className="underline underline-offset-2" href="https://www.openstreetmap.org/fixthemap">Report a map problem</a>
+      </footer>
     </main>
   );
 }
