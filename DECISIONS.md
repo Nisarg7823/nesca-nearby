@@ -9,3 +9,5 @@ Newest last. Each entry is a choice and the reason for it.
 5. **OSM queries use a centre rounded to about 100 m.** More cache hits, and a less exact position leaves the server. Distances still use the exact point.
 6. **NOTE.md is not in the repo.** It goes with the submission, where AI use is disclosed.
 7. **Commits use the GitHub no-reply address**, so no personal email is published here.
+8. **Location text is looked up in Nominatim first, Google second.** Google coordinates may not be drawn on an OpenStreetMap map, and the Google demo key allows only 100 calls a day per API. If Google supplied the location, its pin is left off the OpenStreetMap map.
+9. **Google results have no non-Google fallback map.** If the browser key is missing or rejected, the list still works and the map area says why it is empty.

@@ -50,7 +50,7 @@ export function NearbySearch({ initial }: { initial: { query: string; radiusKm: 
               : locationProblem
                 ? <><span className="font-medium text-red-800">{locationProblem}</span>{inputs.location && ` Still using ${inputs.location.label}.`}</>
                 : inputs.location
-                  ? <>Searching around <strong className="text-ink">{inputs.location.label}</strong></>
+                  ? <>Searching around <strong className="text-ink">{inputs.location.label}</strong>{inputs.location.source === "google" && <span translate="no"> (Google Maps)</span>}</>
                   : "No location set yet."}
           </p>
         </form>

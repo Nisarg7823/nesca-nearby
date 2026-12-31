@@ -7,6 +7,7 @@ import type { Place, SearchResponse } from "@/lib/types";
 
 // Leaflet needs the browser's window object, so it is never rendered on the server.
 const OsmMap = dynamic(() => import("./OsmMap"), { ssr: false });
+const GoogleMap = dynamic(() => import("./GoogleMap"), { ssr: false });
 
 type Props = {
   search: SearchState;
@@ -81,7 +82,7 @@ function Answer({ response, centre, radiusKm }: Extract<SearchState, { status: "
             {places.map((place, index) => <PlaceRow key={place.id} place={place} number={index + 1} />)}
           </ol>
           <div className="order-1 h-72 lg:sticky lg:top-4 lg:order-2 lg:h-[32rem]">
-            {source === "osm" && <OsmMap places={places} centre={centre} />}
+            {source === "google" ? <GoogleMap places={places} centre={centre} /> : <OsmMap places={places} centre={centre} showCentre={centre.source !== "google"} />}
           </div>
         </div>
       )}
@@ -94,7 +95,7 @@ function SourceNote({ response }: { response: SearchResponse }) {
   return (
     <div className="mt-1 max-w-prose space-y-1 text-sm text-muted">
       <p>
-        Source: {response.service}, fetched {time}.
+        Source: <span translate="no">{response.service}</span>, fetched {time}.
         {response.source === "osm" && (
           <> © <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></>
         )}
