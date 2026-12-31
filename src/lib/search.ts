@@ -1,9 +1,10 @@
 import { AppError } from "./errors";
+import { googleProvider } from "./providers/google";
 import { osmProvider } from "./providers/osm";
 import type { Provider, SearchRequest, SearchResponse } from "./types";
 
 /** In order of preference. Each one is tried only if those before it could not answer. */
-const PROVIDERS: Provider[] = [osmProvider];
+const PROVIDERS: Provider[] = [googleProvider, osmProvider];
 
 export async function search(request: SearchRequest, providers = PROVIDERS): Promise<SearchResponse> {
   let fallbackReason: string | null = null;

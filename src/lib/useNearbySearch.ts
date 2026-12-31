@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ApiError, GeocodeResponse, LatLng, SearchResponse } from "./types";
+import type { ApiError, GeocodeResponse, LatLng, SearchResponse, SourceId } from "./types";
 
-export type UserLocation = LatLng & { label: string; kind: "gps" | "typed"; typedText?: string };
+export type UserLocation = LatLng & { label: string; source: SourceId | "device"; typedText?: string };
 export type Problem = ApiError["error"];
 export type SearchState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "done"; response: SearchResponse; centre: LatLng; radiusKm: number }
+  | { status: "done"; response: SearchResponse; centre: UserLocation; radiusKm: number }
   | { status: "error"; problem: Problem };
 
 type Inputs = { query: string; radiusKm: number; location: UserLocation | null };
@@ -64,13 +64,13 @@ export function useNearbySearch(initial: { query: string; radiusKm: number; loca
     const controller = new AbortController();
     searchAbort.current = controller;
     setSearch({ status: "loading" });
-    const { lat, lng } = next.location;
+    const centre = next.location;
     try {
-      const result = await post<SearchResponse>("/api/search", { query: next.query, radiusKm: next.radiusKm, lat, lng }, controller.signal);
+      const result = await post<SearchResponse>("/api/search", { query: next.query, radiusKm: next.radiusKm, lat: centre.lat, lng: centre.lng }, controller.signal);
       if (controller.signal.aborted) return;
       setSearch(
         "data" in result
-          ? { status: "done", response: result.data, centre: { lat, lng }, radiusKm: next.radiusKm }
+          ? { status: "done", response: result.data, centre, radiusKm: next.radiusKm }
           : { status: "error", problem: result.problem },
       );
     } catch {
@@ -95,8 +95,7 @@ export function useNearbySearch(initial: { query: string; radiusKm: number; loca
         if (controller.signal.aborted) return;
         setLocating(false);
         if ("problem" in result) return setLocationProblem(result.problem.message);
-        const { lat, lng, label } = result.data;
-        await update({ location: { lat, lng, label, kind: "typed", typedText: text } });
+        await update({ location: { ...result.data, typedText: text } });
       } catch {
         // Aborted: a newer location was chosen.
       }
@@ -117,7 +116,7 @@ export function useNearbySearch(initial: { query: string; radiusKm: number; loca
       ({ coords }) => {
         if (controller.signal.aborted) return;
         setLocating(false);
-        void update({ location: { lat: coords.latitude, lng: coords.longitude, label: "Your current location", kind: "gps" } });
+        void update({ location: { lat: coords.latitude, lng: coords.longitude, label: "Your current location", source: "device" } });
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) fail("Location access is blocked.");
