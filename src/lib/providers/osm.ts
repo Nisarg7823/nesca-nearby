@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { type Category, matchCategory, SUGGESTIONS } from "../categories";
 import { withinRadius } from "../distance";
 import { AppError } from "../errors";
+import { MAX_RESULTS } from "../limits";
 import type { LatLng, Place, Provider, ProviderResult, SearchRequest } from "../types";
 import { searchOverpass } from "./overpass";
 import { searchPhoton } from "./photon";
@@ -11,7 +12,6 @@ export type OsmTarget = { kind: "category"; category: Category } | { kind: "name
 type OsmAnswer = { places: OsmPlace[]; service: string; fetchedAt: string };
 
 const CACHE_SECONDS = 60 * 60 * 6;
-const MAX_RESULTS = 40;
 /** Rounding the centre moves it by up to ~80 m, so ask for slightly more and filter exactly later. */
 const ROUNDING_MARGIN_M = 100;
 
