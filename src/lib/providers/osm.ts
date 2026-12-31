@@ -17,6 +17,9 @@ const ROUNDING_MARGIN_M = 100;
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
+/** How long Overpass, which has richer data, may take before Photon is asked as well. */
+const OVERPASS_HEAD_START_MS = 3000;
+
 async function askOsm(target: OsmTarget, centre: LatLng, radiusKm: number): Promise<OsmAnswer> {
   const radiusM = radiusKm * 1000 + ROUNDING_MARGIN_M;
   const answer = (places: OsmPlace[], service: string): OsmAnswer => ({
@@ -25,11 +28,21 @@ async function askOsm(target: OsmTarget, centre: LatLng, radiusKm: number): Prom
     service,
     fetchedAt: new Date().toISOString(),
   });
+  const overpass = searchOverpass(target, centre, radiusM).then((places) => answer(places, "OpenStreetMap via Overpass"));
+  const quick = await Promise.race([
+    overpass.catch((error: unknown) => {
+      console.warn("Overpass failed:", error instanceof Error ? error.message : "unknown");
+      return null;
+    }),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), OVERPASS_HEAD_START_MS)),
+  ]);
+  if (quick) return quick;
+
   try {
-    return answer(await searchOverpass(target, centre, radiusM), "OpenStreetMap via Overpass");
-  } catch (error) {
-    console.warn("Overpass failed, trying Photon:", error instanceof Error ? error.message : "unknown");
     return answer(await searchPhoton(target, centre, radiusM), "OpenStreetMap via Photon");
+  } catch (error) {
+    console.warn("Photon failed:", error instanceof Error ? error.message : "unknown");
+    return overpass; // It may still answer. If it failed too, this reports why.
   }
 }
 

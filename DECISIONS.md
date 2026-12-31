@@ -11,3 +11,4 @@ Newest last. Each entry is a choice and the reason for it.
 7. **Commits use the GitHub no-reply address**, so no personal email is published here.
 8. **Location text is looked up in Nominatim first, Google second.** Google coordinates may not be drawn on an OpenStreetMap map, and the Google demo key allows only 100 calls a day per API. If Google supplied the location, its pin is left off the OpenStreetMap map.
 9. **Google results have no non-Google fallback map.** If the browser key is missing or rejected, the list still works and the map area says why it is empty.
+10. **Overpass gets a 3 second head start, not 8.** On the deployment, searches took over 9 seconds when Overpass hung instead of refusing. Photon is now asked after 3 seconds. A slow Overpass answer is used only if Photon fails.
