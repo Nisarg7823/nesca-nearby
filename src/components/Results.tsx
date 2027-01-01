@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { Problem, SearchState } from "@/lib/useNearbySearch";
-import { MAX_RESULTS } from "@/lib/limits";
+import { GOOGLE_PAGE_SIZE, MAX_RESULTS } from "@/lib/limits";
 import type { Place, SearchResponse } from "@/lib/types";
 
 // Leaflet needs the browser's window object, so it is never rendered on the server.
@@ -100,6 +100,9 @@ function SourceNote({ response }: { response: SearchResponse }) {
           <> © <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></>
         )}
       </p>
+      {response.source === "google" && response.places.length > 0 && (
+        <p>Google gives up to {GOOGLE_PAGE_SIZE} matches per search, so there may be more nearby.</p>
+      )}
       {response.interpretation && <p>{response.interpretation}</p>}
       {response.fallbackReason && <p>Using the backup source. {response.fallbackReason}</p>}
       {response.openNowRequested && !response.openNowApplied && (

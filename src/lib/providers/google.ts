@@ -1,5 +1,6 @@
 import { withinRadius } from "../distance";
 import { fetchJson } from "../http";
+import { GOOGLE_PAGE_SIZE } from "../limits";
 import type { GeocodeResponse, LatLng, Place, Provider, ProviderResult, SearchRequest } from "../types";
 
 const SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
@@ -62,7 +63,7 @@ export const googleProvider: Provider = {
       },
       body: JSON.stringify({
         textQuery: text,
-        pageSize: 20,
+        pageSize: GOOGLE_PAGE_SIZE,
         languageCode: "en",
         ...(openNow && { openNow: true }),
         locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: radiusKm * 1000 } },
